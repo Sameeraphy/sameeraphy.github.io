@@ -22,7 +22,7 @@ const sections = site.sections.map((section) => {
     <p class="eyebrow">{site.eyebrow}</p>
     <h1>{site.heroTitle}</h1>
     <p class="intro">{site.heroIntro}</p>
-    <a class="explore" href="/tools/">Explore the platform</a>
+    {sections[0] && <a class="explore" href={sections[0].href}>Explore the platform</a>}
   </section>
 
   <section class="sections" aria-label="Explore the platform">
@@ -56,90 +56,103 @@ const sections = site.sections.map((section) => {
 
 <style>
   .hero {
-    padding: 115px 9% 105px;
-    background: #e9efea;
+    padding: clamp(72px, 11vw, 140px) clamp(24px, 9vw, 140px);
+    background: var(--surface-bg);
   }
 
   .eyebrow {
-    color: #56766b;
+    color: var(--accent-strong);
     font-size: 12px;
     font-weight: bold;
-    letter-spacing: 2px;
+    letter-spacing: 0.08em;
   }
 
   h1 {
     max-width: 900px;
     margin: 25px 0;
-    color: #183d35;
-    font-size: clamp(42px, 6vw, 76px);
+    color: var(--text);
+    font-size: clamp(42px, 6vw, 72px);
     line-height: 1.08;
-    letter-spacing: -3px;
+    letter-spacing: -0.045em;
   }
 
   .intro {
     max-width: 580px;
-    color: #52645e;
+    color: var(--muted);
     font-size: 17px;
     line-height: 1.8;
+    white-space: pre-line;
   }
 
   .explore {
     display: inline-block;
     margin-top: 25px;
-    padding: 15px 22px;
-    border-radius: 4px;
-    background: #1e5144;
+    padding: 12px 17px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
     color: white;
+    font-weight: 600;
     text-decoration: none;
+  }
+
+  .explore:hover {
+    background: var(--accent-strong);
   }
 
   .sections {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 25px;
-    padding: 70px 7%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 56px clamp(24px, 7vw, 96px);
   }
 
   .section-card {
-    padding: 35px;
-    border: 1px solid #e3e8e3;
-    border-radius: 6px;
-    background: white;
+    padding: 30px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--page-bg);
     color: inherit;
+    box-shadow: var(--shadow);
     text-decoration: none;
+    transition: border-color 140ms ease, transform 140ms ease;
   }
 
   .section-card:hover {
-    border-color: #658577;
-    transform: translateY(-2px);
+    border-color: var(--accent);
+    transform: translateY(-3px);
   }
 
   .section-card span {
-    color: #658577;
+    color: var(--accent-strong);
     font-size: 11px;
-    letter-spacing: 1.5px;
+    letter-spacing: 0.08em;
   }
 
   .section-card h2 {
-    color: #21483d;
+    color: var(--text);
   }
 
   .section-card p {
-    color: #63716c;
+    color: var(--muted);
     line-height: 1.7;
   }
 
   .section-card strong {
-    color: #1e5144;
+    color: var(--accent-strong);
     font-size: 14px;
   }
 
   .featured {
-    padding: 0 7% 70px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 clamp(24px, 7vw, 96px) 70px;
   }
 
   .featured > h2 {
-    color: #21483d;
+    color: var(--text);
   }
 
   .featured-grid {
@@ -149,35 +162,31 @@ const sections = site.sections.map((section) => {
   }
 
   .featured article {
-    padding: 25px;
-    border: 1px solid #e3e8e3;
-    border-radius: 6px;
-    background: white;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-bg);
   }
 
   .featured article > p:first-child {
-    color: #658577;
+    color: var(--accent-strong);
     font-size: 12px;
     text-transform: uppercase;
   }
 
   .featured h3 a {
-    color: #21483d;
+    color: var(--text);
   }
 
   .featured article > p:last-child {
-    color: #63716c;
+    color: var(--muted);
     line-height: 1.7;
   }
 
   @media (max-width: 700px) {
-    .hero {
-      padding: 75px 7%;
-    }
-
     .sections {
       grid-template-columns: 1fr;
-      padding: 40px 7%;
+      padding-top: 36px;
     }
 
     .featured-grid {

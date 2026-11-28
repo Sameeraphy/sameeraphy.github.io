@@ -16,7 +16,11 @@ const { page } = Astro.props;
 const { Content } = await render(page);
 ---
 
-<SiteLayout title={`${page.data.title} | ${site.title}`} description={page.data.description}>
+<SiteLayout
+  title={`${page.data.title} | ${site.title}`}
+  description={page.data.description}
+  showSidebar
+>
   <article class="page">
     <h1>{page.data.title}</h1>
     <p class="description">{page.data.description}</p>
@@ -28,33 +32,36 @@ const { Content } = await render(page);
 
 <style>
   .page {
-    max-width: 850px;
     min-height: 65vh;
-    margin: 0 auto;
-    padding: 65px 28px 90px;
+    max-width: 900px;
+    padding: 32px 0 70px;
   }
 
   h1 {
-    color: #183d35;
+    color: var(--text);
     font-size: clamp(38px, 5vw, 60px);
   }
 
   .description {
-    color: #52645e;
+    color: var(--muted);
     font-size: 19px;
     line-height: 1.7;
   }
 
   .body {
     margin-top: 35px;
-    color: #455b59;
+    color: var(--text);
     line-height: 1.8;
   }
 
   .body :global(h2),
   .body :global(h3) {
     margin-top: 32px;
-    color: #21483d;
+    color: var(--text);
+  }
+
+  .body :global(a) {
+    color: var(--accent-strong);
   }
 
   .body :global(img) {

@@ -20,7 +20,11 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<SiteLayout title={`${post.data.title} | ${site.title}`} description={post.data.summary}>
+<SiteLayout
+  title={`${post.data.title} | ${site.title}`}
+  description={post.data.summary}
+  showSidebar
+>
   <article class="detail">
     <a class="back" href={`/${getSectionPath(post.data.type)}/`}>
       ← Back to {getSectionPath(post.data.type)}
@@ -52,14 +56,13 @@ const { Content } = await render(post);
 
 <style>
   .detail {
-    max-width: 850px;
     min-height: 65vh;
-    margin: 0 auto;
-    padding: 65px 28px 90px;
+    max-width: 900px;
+    padding: 32px 0 70px;
   }
 
   .back {
-    color: #1e5144;
+    color: var(--accent-strong);
     text-decoration: none;
   }
 
@@ -69,18 +72,18 @@ const { Content } = await render(post);
 
   .date {
     margin-top: 36px;
-    color: #658577;
+    color: var(--muted);
     font-size: 14px;
   }
 
   h1 {
-    color: #183d35;
+    color: var(--text);
     font-size: clamp(38px, 5vw, 60px);
     line-height: 1.1;
   }
 
   .summary {
-    color: #52645e;
+    color: var(--muted);
     font-size: 19px;
     line-height: 1.7;
   }
@@ -88,23 +91,33 @@ const { Content } = await render(post);
   .external-link {
     display: inline-block;
     margin: 14px 0;
-    padding: 13px 18px;
-    border-radius: 4px;
-    background: #1e5144;
+    padding: 12px 17px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
     color: white;
+    font-weight: 600;
     text-decoration: none;
+  }
+
+  .external-link:hover {
+    background: var(--accent-strong);
   }
 
   .body {
     margin-top: 35px;
-    color: #455b59;
+    color: var(--text);
     line-height: 1.8;
   }
 
   .body :global(h2),
   .body :global(h3) {
     margin-top: 32px;
-    color: #21483d;
+    color: var(--text);
+  }
+
+  .body :global(a) {
+    color: var(--accent-strong);
   }
 
   .body :global(img) {
@@ -123,8 +136,8 @@ const { Content } = await render(post);
   .tags li {
     padding: 5px 10px;
     border-radius: 20px;
-    background: #e9efea;
-    color: #36584e;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
     font-size: 13px;
   }
 </style>

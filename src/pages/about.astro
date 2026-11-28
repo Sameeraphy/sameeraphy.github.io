@@ -3,7 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import site from "../data/site.json";
 ---
 
-<SiteLayout title={`${site.aboutTitle} | ${site.title}`}>
+<SiteLayout title={`${site.aboutTitle} | ${site.title}`} showSidebar>
   <section class="about">
     <h1>{site.aboutTitle}</h1>
     <p>{site.aboutText}</p>
@@ -12,20 +12,20 @@ import site from "../data/site.json";
 
 <style>
   .about {
-    max-width: 800px;
     min-height: 65vh;
-    margin: 0 auto;
-    padding: 80px 28px;
+    max-width: 850px;
+    padding: 32px 0 70px;
   }
 
   h1 {
-    color: #183d35;
+    color: var(--text);
     font-size: clamp(38px, 5vw, 60px);
   }
 
   p {
-    color: #52645e;
+    color: var(--muted);
     font-size: 18px;
     line-height: 1.8;
+    white-space: pre-line;
   }
 </style>

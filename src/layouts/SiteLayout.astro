@@ -4,9 +4,21 @@ import site from "../data/site.json";
 interface Props {
   title?: string;
   description?: string;
+  showSidebar?: boolean;
 }
 
-const { title = site.title, description = site.description } = Astro.props;
+const {
+  title = site.title,
+  description = site.description,
+  showSidebar = false,
+} = Astro.props;
+const currentPath = Astro.url.pathname;
+const navigation = site.navigation.map((item) => ({
+  ...item,
+  isCurrent:
+    currentPath === item.url ||
+    (item.url !== "/" && currentPath.startsWith(item.url)),
+}));
 ---
 
 <!doctype html>
@@ -16,76 +28,262 @@ const { title = site.title, description = site.description } = Astro.props;
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <script is:inline>
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem("site-theme");
+      } catch {
+        console.warn("Could not read the saved theme preference.");
+      }
+
+      document.documentElement.dataset.theme =
+        savedTheme === "light" || savedTheme === "dark"
+          ? savedTheme
+          : window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+    </script>
   </head>
   <body>
     <header>
       <a class="logo" href="/">{site.brand}</a>
-      <nav aria-label="Main navigation">
-        {site.navigation.map((item) => <a href={item.url}>{item.label}</a>)}
-      </nav>
+      <div class="header-controls">
+        <nav class="top-nav" aria-label="Main navigation">
+          {navigation.map((item) => (
+            <a href={item.url} aria-current={item.isCurrent ? "page" : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <button class="theme-toggle" data-theme-toggle type="button">Dark mode</button>
+      </div>
     </header>
-    <main>
-      <slot />
-    </main>
-    <footer id="about">
+    <div class:list={["page-frame", { "page-frame--sidebar": showSidebar }]}>
+      {showSidebar && (
+        <aside class="sidebar" aria-label="Site sections">
+          <p>On this site</p>
+          <nav>
+            {navigation.map((item) => (
+              <a href={item.url} aria-current={item.isCurrent ? "page" : undefined}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </aside>
+      )}
+      <main class="page-content">
+        <slot />
+      </main>
+    </div>
+    <footer>
       <p>{site.footerText}</p>
       <a href="/admin/">Edit this site</a>
     </footer>
+    <script>
+      const themeToggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+
+      if (!themeToggle) {
+        throw new Error("The theme toggle button is missing.");
+      }
+
+      const updateThemeToggle = () => {
+        const isDark = document.documentElement.dataset.theme === "dark";
+        themeToggle.textContent = isDark ? "Light mode" : "Dark mode";
+        themeToggle.setAttribute(
+          "aria-label",
+          isDark ? "Switch to light mode" : "Switch to dark mode",
+        );
+      };
+
+      updateThemeToggle();
+      themeToggle.addEventListener("click", () => {
+        const nextTheme =
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = nextTheme;
+        updateThemeToggle();
+
+        try {
+          localStorage.setItem("site-theme", nextTheme);
+        } catch {
+          console.warn("Could not save the theme preference.");
+        }
+      });
+    </script>
   </body>
 </html>
 
 <style>
+  :global(:root) {
+    color-scheme: light;
+    --page-bg: #fff;
+    --surface-bg: #f8f8fb;
+    --sidebar-bg: #f4f4f8;
+    --text: #20212a;
+    --muted: #555665;
+    --border: #dedee7;
+    --accent: #6254c7;
+    --accent-strong: #45389d;
+    --accent-soft: #efedff;
+    --shadow: 0 1px 2px rgb(25 24 40 / 8%);
+  }
+
+  :global(:root[data-theme="dark"]) {
+    color-scheme: dark;
+    --page-bg: #17171d;
+    --surface-bg: #1d1d25;
+    --sidebar-bg: #1a1a22;
+    --text: #f1f0f7;
+    --muted: #b3b1c0;
+    --border: #34343f;
+    --accent: #b6aaff;
+    --accent-strong: #d3ccff;
+    --accent-soft: #29263b;
+    --shadow: 0 1px 3px rgb(0 0 0 / 24%);
+  }
+
   :global(*) {
     box-sizing: border-box;
   }
 
   :global(body) {
     margin: 0;
-    font-family: Arial, sans-serif;
-    color: #172b35;
-    background: #f7f8f6;
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
 
   header {
+    position: sticky;
+    z-index: 10;
+    top: 0;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 24px 7%;
-    border-bottom: 1px solid #e1e5e1;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 68px;
+    padding: 12px clamp(20px, 4vw, 56px);
+    border-bottom: 1px solid var(--border);
+    background: var(--page-bg);
   }
 
   .logo {
-    color: #173d35;
-    font-weight: 800;
-    letter-spacing: 2px;
+    flex-shrink: 0;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
     text-decoration: none;
   }
 
-  nav {
+  .header-controls {
     display: flex;
-    gap: 25px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .top-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
     flex-wrap: wrap;
   }
 
-  nav a {
-    color: #455b59;
-    text-decoration: none;
+  .top-nav a {
+    color: var(--muted);
     font-size: 14px;
+    text-decoration: none;
   }
 
-  nav a:hover,
-  footer a:hover {
-    text-decoration: underline;
+  .top-nav a:hover,
+  .top-nav a[aria-current="page"] {
+    color: var(--accent-strong);
+  }
+
+  .theme-toggle {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent);
+  }
+
+  .page-frame {
+    width: 100%;
+  }
+
+  .page-frame--sidebar {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    max-width: 1500px;
+    min-height: 70vh;
+    margin: 0 auto;
+    padding: 38px clamp(24px, 4vw, 56px) 60px;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    padding: 8px 18px 18px 0;
+    border-right: 1px solid var(--border);
+  }
+
+  .sidebar > p {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .sidebar nav {
+    display: grid;
+    gap: 4px;
+  }
+
+  .sidebar nav a {
+    padding: 8px 10px;
+    border-radius: 5px;
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .sidebar nav a:hover {
+    color: var(--accent-strong);
+  }
+
+  .sidebar nav a[aria-current="page"] {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-weight: 600;
+  }
+
+  .page-content {
+    min-width: 0;
   }
 
   footer {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 20px;
-    padding: 25px 7%;
-    background: #173d35;
-    color: white;
+    padding: 22px clamp(20px, 4vw, 56px);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
     font-size: 13px;
   }
 
@@ -94,18 +292,43 @@ const { title = site.title, description = site.description } = Astro.props;
   }
 
   footer a {
-    color: white;
+    color: var(--accent-strong);
+  }
+
+  @media (max-width: 900px) {
+    .page-frame--sidebar {
+      display: block;
+      padding: 24px 20px 48px;
+    }
+
+    .sidebar {
+      display: none;
+    }
   }
 
   @media (max-width: 700px) {
     header {
       align-items: flex-start;
       flex-direction: column;
-      gap: 18px;
+      gap: 12px;
+      padding: 14px 20px;
     }
 
-    nav {
+    .header-controls {
+      width: 100%;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-nav {
+      flex-wrap: nowrap;
       gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .top-nav a {
+      flex-shrink: 0;
     }
 
     footer {

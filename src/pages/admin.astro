@@ -3,7 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import site from "../data/site.json";
 ---
 
-<SiteLayout title={`Edit this site | ${site.title}`}>
+<SiteLayout title={`Edit this site | ${site.title}`} showSidebar>
   <section class="admin">
     <p class="eyebrow">SITE EDITOR</p>
     <h1>Update the Geoscience Platform</h1>
@@ -31,32 +31,31 @@ import site from "../data/site.json";
 
 <style>
   .admin {
-    max-width: 850px;
     min-height: 70vh;
-    margin: 0 auto;
-    padding: 65px 28px 90px;
+    max-width: 900px;
+    padding: 32px 0 70px;
   }
 
   .eyebrow {
-    color: #658577;
+    color: var(--accent-strong);
     font-size: 12px;
     letter-spacing: 1.5px;
   }
 
   h1 {
-    color: #183d35;
+    color: var(--text);
     font-size: clamp(38px, 5vw, 60px);
     line-height: 1.1;
   }
 
   h2 {
     margin-top: 40px;
-    color: #21483d;
+    color: var(--text);
   }
 
   .admin > p,
   li {
-    color: #52645e;
+    color: var(--muted);
     line-height: 1.8;
   }
 
@@ -67,17 +66,23 @@ import site from "../data/site.json";
   .editor-link {
     display: inline-block;
     margin: 16px 0;
-    padding: 14px 20px;
-    border-radius: 4px;
-    background: #1e5144;
+    padding: 12px 17px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
     color: white;
+    font-weight: 600;
     text-decoration: none;
+  }
+
+  .editor-link:hover {
+    background: var(--accent-strong);
   }
 
   .note {
     margin-top: 35px;
     padding: 18px;
-    border-left: 3px solid #658577;
-    background: #e9efea;
+    border-left: 3px solid var(--accent);
+    background: var(--surface-bg);
   }
 </style>

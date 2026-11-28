@@ -25,6 +25,14 @@ const sections = site.sections.map((section) => {
       <p class="intro">{site.heroIntro}</p>
       {sections[0] && <a class="explore" href={sections[0].href}>Explore the platform</a>}
     </div>
+    <div class="hero-portrait" aria-label="Portrait of Sameera Jayathunge">
+      <img
+        src="/images/sameera-portrait-cutout.webp"
+        alt="Sameera Jayathunge"
+        width="739"
+        height="768"
+      />
+    </div>
   </section>
 
   <section class="sections" aria-label="Explore the platform">
@@ -60,7 +68,7 @@ const sections = site.sections.map((section) => {
   .hero {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
     align-items: center;
     gap: clamp(36px, 6vw, 84px);
     max-width: 1440px;
@@ -73,6 +81,19 @@ const sections = site.sections.map((section) => {
     min-width: 0;
     position: relative;
     z-index: 1;
+  }
+
+  .hero-portrait {
+    align-self: end;
+    min-width: 0;
+  }
+
+  .hero-portrait img {
+    display: block;
+    width: 100%;
+    max-height: 620px;
+    object-fit: contain;
+    object-position: bottom center;
   }
 
   .eyebrow {

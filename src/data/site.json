@@ -1,21 +1,21 @@
 {
-  "title": "Geoscience Platform",
-  "brand": "GEOSCIENCE",
-  "description": "Exploring geology, geotechnical engineering and geospatial science.",
-  "eyebrow": "GEOLOGY · ENGINEERING · GEOSPATIAL SCIENCE",
+  "title": "Sameera Jayathunge",
+  "brand": "Sameera Jayathunge",
+  "description": "I am Sameera Jayathunge, an engineer by profession and a lifelong learner driven by curiosity.\n\nI created this platform to share technical knowledge, explore ideas and develop useful resources.\n\nMy purpose is to make complex technical concepts easier to understand, connect theoretical knowledge with practical experience, and encourage continuous learning through articles, visual explanations, interactive tools and educational resources.",
+  "eyebrow": "GEOTECHNICAL ENGINEERING · GEOLOGY · GEOSPATIAL SCIENCE",
   "heroTitle": "Understand the Earth. Explore the Science.",
-  "heroIntro": "An independent knowledge platform exploring geological processes, geotechnical engineering and geospatial technology.",
-  "aboutTitle": "About the platform",
-  "aboutText": "An independent educational resource exploring geology, geotechnical engineering and geospatial science.",
-  "footerText": "Geoscience Platform · Independent educational resource",
+  "heroIntro": "I am Sameera Jayathunge, an engineer by profession and a lifelong learner driven by curiosity.\n\nI created this platform to share technical knowledge, explore ideas and develop useful resources.\n\nMy purpose is to make complex technical concepts easier to understand, connect theoretical knowledge with practical experience, and encourage continuous learning through articles, visual explanations, interactive tools and educational resources.",
+  "aboutTitle": "About mE",
+  "aboutText": "I am Sameera Jayathunge, an engineer by profession and a lifelong learner driven by curiosity.\n\nI created this platform to share technical knowledge, explore ideas and develop useful resources.\n\nMy purpose is to make complex technical concepts easier to understand, connect theoretical knowledge with practical experience, and encourage continuous learning through articles, visual explanations, interactive tools and educational resources.",
+  "footerText": "GEOTECHNICAL ENGINEERING · GEOLOGY · GEOSPATIAL SCIENCE",
   "navigation": [
     {
       "label": "Home",
       "url": "/"
     },
     {
-      "label": "Tools",
-      "url": "/tools/"
+      "label": "Articles",
+      "url": "/articles/"
     },
     {
       "label": "Developments",
@@ -26,20 +26,16 @@
       "url": "/resources/"
     },
     {
-      "label": "Articles",
-      "url": "/articles/"
-    },
-    {
       "label": "About",
       "url": "/about/"
     }
   ],
   "sections": [
     {
-      "kind": "tool",
-      "eyebrow": "01 / TOOLS",
-      "title": "Geoscience Tools",
-      "description": "Calculators, interactive utilities and practical tools for earth science."
+      "kind": "article",
+      "eyebrow": "01 / ARTICLES",
+      "title": "Articles",
+      "description": "Articles on geotechnical engineering, geology and geospatial science."
     },
     {
       "kind": "development",
@@ -50,14 +46,8 @@
     {
       "kind": "resource",
       "eyebrow": "03 / RESOURCES",
-      "title": "Learning Resources",
-      "description": "Explore references, datasets, maps and useful learning material."
-    },
-    {
-      "kind": "article",
-      "eyebrow": "04 / ARTICLES",
-      "title": "Articles",
-      "description": "Notes and explainers on geology, engineering and geospatial science."
+      "title": "Resources",
+      "description": "Resources"
     }
   ]
 }

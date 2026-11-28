@@ -9,13 +9,30 @@
   "aboutText": "An independent educational resource exploring geology, geotechnical engineering and geospatial science.",
   "footerText": "Geoscience Platform · Independent educational resource",
   "navigation": [
-    { "label": "Home", "url": "/" },
-    { "label": "Tools", "url": "/tools/" },
-    { "label": "Developments", "url": "/developments/" },
-    { "label": "Resources", "url": "/resources/" },
-    { "label": "Articles", "url": "/articles/" },
-    { "label": "About", "url": "/about/" },
-    { "label": "Using this site", "url": "/pages/using-this-platform/" }
+    {
+      "label": "Home",
+      "url": "/"
+    },
+    {
+      "label": "Tools",
+      "url": "/tools/"
+    },
+    {
+      "label": "Developments",
+      "url": "/developments/"
+    },
+    {
+      "label": "Resources",
+      "url": "/resources/"
+    },
+    {
+      "label": "Articles",
+      "url": "/articles/"
+    },
+    {
+      "label": "About",
+      "url": "/about/"
+    }
   ],
   "sections": [
     {

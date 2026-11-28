@@ -25,15 +25,6 @@ const sections = site.sections.map((section) => {
       <p class="intro">{site.heroIntro}</p>
       {sections[0] && <a class="explore" href={sections[0].href}>Explore the platform</a>}
     </div>
-    <figure class="hero-photo">
-      <img
-        src="/images/sameera-fieldwork-portrait.jpg"
-        alt="Sameera Jayathunge at a geotechnical field site, with drilling equipment in the background."
-        width="768"
-        height="964"
-        fetchpriority="high"
-      />
-    </figure>
   </section>
 
   <section class="sections" aria-label="Explore the platform">
@@ -67,18 +58,21 @@ const sections = site.sections.map((section) => {
 
 <style>
   .hero {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.75fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: clamp(36px, 6vw, 84px);
     max-width: 1440px;
     margin: 0 auto;
     padding: clamp(64px, 9vw, 120px) clamp(24px, 7vw, 100px);
-    background: var(--surface-bg);
+    background: transparent;
   }
 
   .hero-copy {
     min-width: 0;
+    position: relative;
+    z-index: 1;
   }
 
   .eyebrow {
@@ -103,24 +97,6 @@ const sections = site.sections.map((section) => {
     font-size: 17px;
     line-height: 1.8;
     white-space: pre-line;
-  }
-
-  .hero-photo {
-    width: min(100%, 390px);
-    justify-self: end;
-    margin: 0;
-    padding: 9px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--page-bg);
-    box-shadow: var(--shadow);
-  }
-
-  .hero-photo img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 7px;
   }
 
   .explore {
@@ -229,11 +205,6 @@ const sections = site.sections.map((section) => {
       padding: 64px 24px;
     }
 
-    .hero-photo {
-      width: min(100%, 360px);
-      justify-self: start;
-    }
-
     .sections {
       grid-template-columns: 1fr;
       padding-top: 36px;
@@ -247,4 +218,5 @@ const sections = site.sections.map((section) => {
       padding-bottom: 40px;
     }
   }
+
 </style>

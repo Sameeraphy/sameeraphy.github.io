@@ -45,6 +45,12 @@ const navigation = site.navigation.map((item) => ({
     </script>
   </head>
   <body>
+    <div class="topographic-backdrop" aria-hidden="true">
+      <div class="topographic-track">
+        <img src="/images/world-topographic-contours.svg" alt="" width="1000" height="500" />
+        <img src="/images/world-topographic-contours.svg" alt="" width="1000" height="500" />
+      </div>
+    </div>
     <header>
       <a class="logo" href="/">{site.brand}</a>
       <div class="header-controls">
@@ -77,6 +83,11 @@ const navigation = site.navigation.map((item) => ({
     </div>
     <footer>
       <p>{site.footerText}</p>
+      <a
+        href="https://www.ncei.noaa.gov/products/etopo-global-relief-model"
+        target="_blank"
+        rel="noreferrer"
+      >Map contours: NOAA ETOPO 2022</a>
       <a href="/admin/">Edit this site</a>
     </footer>
     <script>
@@ -146,10 +157,52 @@ const navigation = site.navigation.map((item) => ({
   }
 
   :global(body) {
+    isolation: isolate;
     margin: 0;
     background: var(--page-bg);
     color: var(--text);
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  .topographic-backdrop {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .topographic-track {
+    position: absolute;
+    top: 50%;
+    left: calc(50% - 100vh);
+    display: flex;
+    width: 400vh;
+    height: 100vh;
+    animation: topographic-rotation 180s linear infinite;
+  }
+
+  .topographic-track img {
+    display: block;
+    flex: 0 0 50%;
+    width: 50%;
+    height: 100%;
+    opacity: 0.18;
+  }
+
+  :global(:root[data-theme="dark"]) .topographic-track img {
+    filter: brightness(1.2) saturate(0.6);
+    opacity: 0.09;
+  }
+
+  @keyframes topographic-rotation {
+    from {
+      transform: translateY(-50%) translateX(0);
+    }
+
+    to {
+      transform: translateY(-50%) translateX(-50%);
+    }
   }
 
   header {
@@ -217,6 +270,8 @@ const navigation = site.navigation.map((item) => ({
   }
 
   .page-frame {
+    position: relative;
+    z-index: 1;
     width: 100%;
   }
 
@@ -277,6 +332,8 @@ const navigation = site.navigation.map((item) => ({
   }
 
   footer {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -334,6 +391,12 @@ const navigation = site.navigation.map((item) => ({
     footer {
       align-items: flex-start;
       flex-direction: column;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .topographic-track {
+      animation: none;
     }
   }
 </style>

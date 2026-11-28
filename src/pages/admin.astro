@@ -1,0 +1,83 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import site from "../data/site.json";
+---
+
+<SiteLayout title={`Edit this site | ${site.title}`}>
+  <section class="admin">
+    <p class="eyebrow">SITE EDITOR</p>
+    <h1>Update the Geoscience Platform</h1>
+    <p>
+      Use Pages CMS to add tools, share project developments, publish resources and
+      articles, create pages, and update the homepage or menu.
+    </p>
+    <a class="editor-link" href="https://app.pagescms.org/" target="_blank" rel="noreferrer">
+      Open the content editor →
+    </a>
+    <h2>First-time setup</h2>
+    <ol>
+      <li>Sign in to Pages CMS with your GitHub account.</li>
+      <li>Install its GitHub App for the <strong>Sameeraphy/sameeraphy.github.io</strong> repository.</li>
+      <li>Choose the repository and the <strong>main</strong> branch.</li>
+      <li>Use <strong>Tools, developments &amp; resources</strong> to add shareable entries, or <strong>Custom pages</strong> to create pages.</li>
+      <li>Save your changes. GitHub Actions will publish them to this site.</li>
+    </ol>
+    <p class="note">
+      To add a custom page to the navigation, create it in Custom pages, then add its
+      URL (for example, <code>/pages/my-page/</code>) under Site settings → Menu links.
+    </p>
+  </section>
+</SiteLayout>
+
+<style>
+  .admin {
+    max-width: 850px;
+    min-height: 70vh;
+    margin: 0 auto;
+    padding: 65px 28px 90px;
+  }
+
+  .eyebrow {
+    color: #658577;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+  }
+
+  h1 {
+    color: #183d35;
+    font-size: clamp(38px, 5vw, 60px);
+    line-height: 1.1;
+  }
+
+  h2 {
+    margin-top: 40px;
+    color: #21483d;
+  }
+
+  .admin > p,
+  li {
+    color: #52645e;
+    line-height: 1.8;
+  }
+
+  li {
+    padding-left: 5px;
+  }
+
+  .editor-link {
+    display: inline-block;
+    margin: 16px 0;
+    padding: 14px 20px;
+    border-radius: 4px;
+    background: #1e5144;
+    color: white;
+    text-decoration: none;
+  }
+
+  .note {
+    margin-top: 35px;
+    padding: 18px;
+    border-left: 3px solid #658577;
+    background: #e9efea;
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+import { getCollection, render } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import site from "../../data/site.json";
+import { getSectionPath } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts");
+
+  return posts.map((post) => ({
+    params: {
+      type: getSectionPath(post.data.type),
+      slug: post.id,
+    },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<SiteLayout title={`${post.data.title} | ${site.title}`} description={post.data.summary}>
+  <article class="detail">
+    <a class="back" href={`/${getSectionPath(post.data.type)}/`}>
+      ← Back to {getSectionPath(post.data.type)}
+    </a>
+    <p class="date">
+      <time datetime={post.data.publishedAt.toISOString()}>
+        {post.data.publishedAt.toLocaleDateString("en", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })}
+      </time>
+    </p>
+    <h1>{post.data.title}</h1>
+    <p class="summary">{post.data.summary}</p>
+    {post.data.url && (
+      <p><a class="external-link" href={post.data.url} target="_blank" rel="noreferrer">Visit the tool or resource →</a></p>
+    )}
+    <div class="body">
+      <Content />
+    </div>
+    {post.data.tags.length > 0 && (
+      <ul class="tags" aria-label="Tags">
+        {post.data.tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+    )}
+  </article>
+</SiteLayout>
+
+<style>
+  .detail {
+    max-width: 850px;
+    min-height: 65vh;
+    margin: 0 auto;
+    padding: 65px 28px 90px;
+  }
+
+  .back {
+    color: #1e5144;
+    text-decoration: none;
+  }
+
+  .back:hover {
+    text-decoration: underline;
+  }
+
+  .date {
+    margin-top: 36px;
+    color: #658577;
+    font-size: 14px;
+  }
+
+  h1 {
+    color: #183d35;
+    font-size: clamp(38px, 5vw, 60px);
+    line-height: 1.1;
+  }
+
+  .summary {
+    color: #52645e;
+    font-size: 19px;
+    line-height: 1.7;
+  }
+
+  .external-link {
+    display: inline-block;
+    margin: 14px 0;
+    padding: 13px 18px;
+    border-radius: 4px;
+    background: #1e5144;
+    color: white;
+    text-decoration: none;
+  }
+
+  .body {
+    margin-top: 35px;
+    color: #455b59;
+    line-height: 1.8;
+  }
+
+  .body :global(h2),
+  .body :global(h3) {
+    margin-top: 32px;
+    color: #21483d;
+  }
+
+  .body :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tags li {
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #e9efea;
+    color: #36584e;
+    font-size: 13px;
+  }
+</style>

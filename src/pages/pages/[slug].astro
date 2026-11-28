@@ -1,0 +1,64 @@
+---
+import { getCollection, render } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import site from "../../data/site.json";
+
+export async function getStaticPaths() {
+  const pages = await getCollection("pages");
+
+  return pages.map((page) => ({
+    params: { slug: page.id },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<SiteLayout title={`${page.data.title} | ${site.title}`} description={page.data.description}>
+  <article class="page">
+    <h1>{page.data.title}</h1>
+    <p class="description">{page.data.description}</p>
+    <div class="body">
+      <Content />
+    </div>
+  </article>
+</SiteLayout>
+
+<style>
+  .page {
+    max-width: 850px;
+    min-height: 65vh;
+    margin: 0 auto;
+    padding: 65px 28px 90px;
+  }
+
+  h1 {
+    color: #183d35;
+    font-size: clamp(38px, 5vw, 60px);
+  }
+
+  .description {
+    color: #52645e;
+    font-size: 19px;
+    line-height: 1.7;
+  }
+
+  .body {
+    margin-top: 35px;
+    color: #455b59;
+    line-height: 1.8;
+  }
+
+  .body :global(h2),
+  .body :global(h3) {
+    margin-top: 32px;
+    color: #21483d;
+  }
+
+  .body :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+</style>

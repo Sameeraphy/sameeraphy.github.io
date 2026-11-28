@@ -1,43 +1,36 @@
-# Astro Starter Kit: Minimal
+# Geoscience Platform
+
+An Astro site for sharing geoscience tools, project developments, learning resources, articles, and custom pages. It is published on GitHub Pages.
+
+## Edit the site in your browser
+
+The site uses [Pages CMS](https://app.pagescms.org/) to edit content stored in this repository.
+
+1. Sign in to Pages CMS with GitHub and install its GitHub App for this repository.
+2. Select `Sameeraphy/sameeraphy.github.io` and the `main` branch.
+3. Use **Tools, developments & resources** to publish an entry, or **Custom pages** to add a page.
+4. Use **Site settings** to edit the homepage, menu, and section descriptions.
+5. Save your changes. GitHub Actions builds and publishes the updated site.
+
+The site's `/admin/` page has these setup instructions too.
+
+### Adding a custom page to the menu
+
+Create the page under **Custom pages**. Its URL is `/pages/<page-title>/` (lowercase, with spaces changed to hyphens). Add that URL as a menu link under **Site settings**.
+
+## Local development
+
+Requires Node.js `>=22.23.4`.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Build the static site before publishing:
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+npm run build
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Content is stored as Markdown in `src/content/posts/` and `src/content/pages/`. The CMS configuration is in `.pages.yml`.

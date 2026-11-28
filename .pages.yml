@@ -1,0 +1,143 @@
+media:
+  input: public/uploads
+  output: /uploads
+  categories: [image, document]
+
+content:
+  - name: site
+    label: Site settings
+    type: file
+    path: src/data/site.json
+    format: json
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: brand
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: eyebrow
+        type: string
+      - name: heroTitle
+        label: Homepage heading
+        type: string
+      - name: heroIntro
+        label: Homepage introduction
+        type: text
+      - name: aboutTitle
+        type: string
+      - name: aboutText
+        type: text
+      - name: footerText
+        type: string
+      - name: navigation
+        label: Menu links
+        type: object
+        list: true
+        fields:
+          - name: label
+            type: string
+            required: true
+          - name: url
+            type: string
+            required: true
+      - name: sections
+        label: Homepage sections
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: kind
+            label: Content type
+            type: select
+            required: true
+            options:
+              values:
+                - name: tool
+                  label: Tools
+                - name: development
+                  label: Developments
+                - name: resource
+                  label: Resources
+                - name: article
+                  label: Articles
+          - name: eyebrow
+            label: Small heading
+            type: string
+          - name: title
+            type: string
+            required: true
+          - name: description
+            type: text
+            required: true
+  - name: posts
+    label: Tools, developments & resources
+    type: collection
+    path: src/content/posts
+    filename: "{title}.md"
+    view:
+      fields: [title, type, publishedAt, featured]
+      primary: title
+      sort: [publishedAt, title]
+      default:
+        sort: publishedAt
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: summary
+        type: text
+        required: true
+      - name: type
+        label: Category
+        type: select
+        required: true
+        options:
+          values:
+            - name: tool
+              label: Tool
+            - name: development
+              label: Development
+            - name: resource
+              label: Resource
+            - name: article
+              label: Article
+      - name: publishedAt
+        label: Date
+        type: date
+        required: true
+      - name: featured
+        label: Feature on homepage
+        type: boolean
+      - name: url
+        label: External link (optional)
+        type: string
+      - name: tags
+        type: string
+        list: true
+      - name: body
+        label: Details
+        type: rich-text
+  - name: pages
+    label: Custom pages
+    type: collection
+    path: src/content/pages
+    filename: "{title}.md"
+    view:
+      fields: [title, description]
+      primary: title
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: body
+        type: rich-text

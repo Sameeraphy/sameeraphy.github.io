@@ -1,0 +1,46 @@
+{
+  "title": "Geoscience Platform",
+  "brand": "GEOSCIENCE",
+  "description": "Exploring geology, geotechnical engineering and geospatial science.",
+  "eyebrow": "GEOLOGY · ENGINEERING · GEOSPATIAL SCIENCE",
+  "heroTitle": "Understand the Earth. Explore the Science.",
+  "heroIntro": "An independent knowledge platform exploring geological processes, geotechnical engineering and geospatial technology.",
+  "aboutTitle": "About the platform",
+  "aboutText": "An independent educational resource exploring geology, geotechnical engineering and geospatial science.",
+  "footerText": "Geoscience Platform · Independent educational resource",
+  "navigation": [
+    { "label": "Home", "url": "/" },
+    { "label": "Tools", "url": "/tools/" },
+    { "label": "Developments", "url": "/developments/" },
+    { "label": "Resources", "url": "/resources/" },
+    { "label": "Articles", "url": "/articles/" },
+    { "label": "About", "url": "/about/" },
+    { "label": "Using this site", "url": "/pages/using-this-platform/" }
+  ],
+  "sections": [
+    {
+      "kind": "tool",
+      "eyebrow": "01 / TOOLS",
+      "title": "Geoscience Tools",
+      "description": "Calculators, interactive utilities and practical tools for earth science."
+    },
+    {
+      "kind": "development",
+      "eyebrow": "02 / DEVELOPMENTS",
+      "title": "Developments",
+      "description": "Follow new projects, experiments and updates from the platform."
+    },
+    {
+      "kind": "resource",
+      "eyebrow": "03 / RESOURCES",
+      "title": "Learning Resources",
+      "description": "Explore references, datasets, maps and useful learning material."
+    },
+    {
+      "kind": "article",
+      "eyebrow": "04 / ARTICLES",
+      "title": "Articles",
+      "description": "Notes and explainers on geology, engineering and geospatial science."
+    }
+  ]
+}

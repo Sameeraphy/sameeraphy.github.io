@@ -1,0 +1,31 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import site from "../data/site.json";
+---
+
+<SiteLayout title={`${site.aboutTitle} | ${site.title}`}>
+  <section class="about">
+    <h1>{site.aboutTitle}</h1>
+    <p>{site.aboutText}</p>
+  </section>
+</SiteLayout>
+
+<style>
+  .about {
+    max-width: 800px;
+    min-height: 65vh;
+    margin: 0 auto;
+    padding: 80px 28px;
+  }
+
+  h1 {
+    color: #183d35;
+    font-size: clamp(38px, 5vw, 60px);
+  }
+
+  p {
+    color: #52645e;
+    font-size: 18px;
+    line-height: 1.8;
+  }
+</style>

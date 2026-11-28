@@ -49,6 +49,13 @@ const posts = (await getCollection("posts", ({ data }) => data.type === section.
           <h2><a href={`/${getSectionPath(post.data.type)}/${post.id}/`}>{post.data.title}</a></h2>
           <p>{post.data.summary}</p>
           {post.data.featured && <span class="featured">Featured</span>}
+          {post.data.type === "development" && post.data.url && (
+            <p>
+              <a class="post-link" href={post.data.url} target="_blank" rel="noreferrer">
+                Open the calculator →
+              </a>
+            </p>
+          )}
         </article>
       ))
     ) : (
@@ -112,6 +119,12 @@ const posts = (await getCollection("posts", ({ data }) => data.type === section.
   .card > p:not(.date) {
     color: var(--muted);
     line-height: 1.7;
+  }
+
+  .post-link {
+    color: var(--accent-strong);
+    font-weight: 600;
+    text-underline-offset: 3px;
   }
 
   .date {

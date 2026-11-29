@@ -21,6 +21,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Checkout engineering tools
+        run: git clone --depth 1 --branch main https://github.com/Sameeraphy/engineering-tools.git engineering-tools
+
+      - name: Copy engineering tools into the site
+        run: |
+          mkdir -p public/engineering-tools
+          cp -R engineering-tools/PLT engineering-tools/CoreLog public/engineering-tools/
+          cp -R engineering-tools/CoreLog public/engineering-tools/corelog
+          cp engineering-tools/index.html public/engineering-tools/index.html
+
       - name: Build and deploy Astro website
         uses: withastro/action@v6
         with:

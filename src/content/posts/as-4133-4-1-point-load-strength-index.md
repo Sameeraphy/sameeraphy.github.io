@@ -6,13 +6,13 @@ summary: An introduction to the point load strength index, size correction,
 type: article
 publishedAt: 2026-11-28
 featured: false
-url: https://sameeraphy.github.io/engineering-tools/PLT/
+url: https://sameeraphy.com.au/engineering-tools/PLT/
 tags:
   - Rock mechanics
   - Geotechnical engineering
   - Point load test
 ---
-**Use the companion tool:** [Open the AS 4133.4.1 Point Load Test Calculator](https://sameeraphy.github.io/engineering-tools/PLT/). It supports diametral core, axial core, block, and irregular-lump inputs.
+**Use the companion tool:** [Open the AS 4133.4.1 Point Load Test Calculator](https://sameeraphy.com.au/engineering-tools/PLT/). It supports diametral core, axial core, block, and irregular-lump inputs.
 
 ## Reference
 

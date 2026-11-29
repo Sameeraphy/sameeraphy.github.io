@@ -25,14 +25,43 @@ const sections = site.sections.map((section) => {
       <p class="intro">{site.heroIntro}</p>
       {sections[0] && <a class="explore" href={sections[0].href}>Explore the platform</a>}
     </div>
-    <div class="hero-portrait" aria-label="Portrait of Sameera Jayathunge">
-      <img
-        src="/images/sameera-portrait-cutout.webp"
-        alt="Sameera Jayathunge"
-        width="739"
-        height="768"
-      />
-    </div>
+    <figure class="hero-earth">
+      <div class="earth-orbit" aria-hidden="true"></div>
+      <div
+        class="earth-globe"
+        role="img"
+        aria-label="Rotating Earth using NASA Blue Marble satellite imagery"
+      >
+        <div class="earth-texture" aria-hidden="true">
+          <img src="/images/earth-blue-marble.jpg" alt="" aria-hidden="true" width="1024" height="512" />
+          <img src="/images/earth-blue-marble.jpg" alt="" aria-hidden="true" width="1024" height="512" />
+        </div>
+      </div>
+      <svg class="earth-satellite" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path
+          d="m12 12-6-6m14 14 6 6M7 3 3 7l7 7 4-4L7 3Zm14 14-4 4 7 7 4-4-7-7ZM12 14l8 8m-11-3-4 4m15-15 4-4"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <rect
+          x="13"
+          y="13"
+          width="6"
+          height="6"
+          rx="1"
+          transform="rotate(-45 16 16)"
+          fill="currentColor"
+        />
+      </svg>
+      <figcaption class="earth-credit">
+        Satellite imagery:{" "}
+        <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/">
+          NASA Blue Marble: Next Generation
+        </a>
+      </figcaption>
+    </figure>
   </section>
 
   <section class="sections" aria-label="Explore the platform">
@@ -83,17 +112,102 @@ const sections = site.sections.map((section) => {
     z-index: 1;
   }
 
-  .hero-portrait {
-    align-self: end;
-    min-width: 0;
+  .hero-earth {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 420px);
+    margin: 0;
+    padding-inline: 24px;
   }
 
-  .hero-portrait img {
-    display: block;
+  .earth-orbit {
+    position: absolute;
+    z-index: 0;
+    inset: 3% -4%;
+    border: 1px solid rgb(98 84 199 / 38%);
+    border-radius: 50%;
+    transform: rotate(-24deg) scaleY(0.32);
+  }
+
+  .earth-globe {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
     width: 100%;
-    max-height: 620px;
-    object-fit: contain;
-    object-position: bottom center;
+    aspect-ratio: 1;
+    border: 1px solid rgb(141 197 255 / 45%);
+    border-radius: 50%;
+    background: #061322;
+    box-shadow: 0 0 40px rgb(52 128 206 / 18%);
+  }
+
+  .earth-globe::before,
+  .earth-globe::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+  }
+
+  .earth-globe::before {
+    background:
+      radial-gradient(ellipse at 30% 27%, rgb(255 255 255 / 14%), transparent 34%),
+      linear-gradient(90deg, transparent 53%, rgb(1 5 17 / 34%) 72%, rgb(0 3 12 / 82%) 100%);
+    box-shadow: inset 12px 0 30px rgb(132 196 255 / 16%), inset -18px 0 40px rgb(0 0 0 / 72%);
+  }
+
+  .earth-globe::after {
+    z-index: 2;
+    background: radial-gradient(ellipse at center, transparent 58%, rgb(3 14 31 / 34%) 100%);
+    box-shadow: inset 0 0 0 1px rgb(141 197 255 / 28%);
+  }
+
+  .earth-texture {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: flex;
+    width: max-content;
+    height: 100%;
+    animation: earth-rotation 90s linear infinite;
+  }
+
+  .earth-texture img {
+    display: block;
+    flex: none;
+    width: auto;
+    max-width: none;
+    height: 100%;
+  }
+
+  .earth-satellite {
+    position: absolute;
+    z-index: 2;
+    top: 4%;
+    right: 4%;
+    width: 32px;
+    color: var(--accent-strong);
+    filter: drop-shadow(0 0 8px rgb(98 84 199 / 42%));
+  }
+
+  .earth-credit {
+    position: relative;
+    z-index: 1;
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .earth-credit a {
+    color: var(--accent-strong);
+  }
+
+  @keyframes earth-rotation {
+    to {
+      transform: translateX(-50%);
+    }
   }
 
   .eyebrow {
@@ -237,6 +351,12 @@ const sections = site.sections.map((section) => {
 
     .featured {
       padding-bottom: 40px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .earth-texture {
+      animation: none;
     }
   }
 

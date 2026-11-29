@@ -52,7 +52,7 @@ const posts = (await getCollection("posts", ({ data }) => data.type === section.
           {post.data.type === "development" && post.data.url && (
             <p>
               <a class="post-link" href={post.data.url} target="_blank" rel="noreferrer">
-                Open the calculator →
+                Open the tool →
               </a>
             </p>
           )}

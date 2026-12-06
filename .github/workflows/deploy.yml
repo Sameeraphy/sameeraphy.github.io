@@ -31,6 +31,21 @@ jobs:
           cp -R engineering-tools/CoreLog public/engineering-tools/corelog
           cp engineering-tools/index.html public/engineering-tools/index.html
 
+      - name: Add visitor analytics to engineering tools
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          analytics = '    <script src="/cloudflare-web-analytics.js" defer></script>\n'
+          for page in Path("public/engineering-tools").rglob("*.html"):
+              html = page.read_text(encoding="utf-8")
+              if "/cloudflare-web-analytics.js" not in html:
+                  if "</head>" not in html:
+                      raise RuntimeError(f"Missing closing head tag in {page}")
+                  html = html.replace("</head>", f"{analytics}</head>", 1)
+                  page.write_text(html, encoding="utf-8")
+          PY
+
       - name: Build and deploy Astro website
         uses: withastro/action@v6
         with:

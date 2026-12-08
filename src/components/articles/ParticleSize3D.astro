@@ -103,10 +103,27 @@ const scaleCategories = [...new Map(
       <table>
         <thead><tr><th>Fraction</th><th>Components</th><th>Subdivision</th><th>Size, mm</th></tr></thead>
         <tbody>
-          {particles.map((particle) => (
+          {particles.map((particle, index) => (
             <tr>
-              <td>{particle.fraction}</td>
-              <td>{particle.component}</td>
+              {(index === 0 || particles[index - 1].fraction !== particle.fraction) && (
+                <td
+                  class="grouped-cell"
+                  rowspan={particles.filter((item) => item.fraction === particle.fraction).length}
+                >
+                  {particle.fraction}
+                </td>
+              )}
+              {(index === 0 || particles[index - 1].component !== particle.component) && (
+                <td
+                  class="grouped-cell component-cell"
+                  rowspan={particles.filter((item) => item.component === particle.component).length}
+                  style={`--component-colour:${particle.colour}`}
+                >
+                  <span class="component-label">
+                    <i aria-hidden="true"></i>{particle.component}
+                  </span>
+                </td>
+              )}
               <td>{particle.subdivision || "—"}</td>
               <td>{particle.range}</td>
             </tr>
@@ -411,6 +428,10 @@ const scaleCategories = [...new Map(
   table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: .86rem; }
   th, td { padding: 8px 10px; border: 1px solid var(--border); text-align: left; }
   th { background: var(--page-bg); }
+  .grouped-cell { vertical-align: middle; }
+  .component-label { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; }
+  .component-label i { width: 11px; height: 11px; flex: none; border-radius: 2px; background: var(--component-colour); box-shadow: 0 0 0 1px color-mix(in srgb, var(--component-colour) 65%, transparent); }
+  .component-cell { border-left: 4px solid var(--component-colour); }
   @media (max-width: 760px) {
     .figure-heading { display: grid; }
     .reset-button { justify-self: start; }

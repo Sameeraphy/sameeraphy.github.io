@@ -314,7 +314,10 @@ const scaleCategories = [...new Map(
         updateMarker("a", particleA);
         updateMarker("b", particleB);
         const ratio = midpoint(particleB) / midpoint(particleA);
-        const roundedRatio = ratio >= 10 ? ratio.toLocaleString(undefined, { maximumFractionDigits: 0 }) : ratio.toLocaleString(undefined, { maximumFractionDigits: 2 });
+        const roundedRatio = ratio.toLocaleString(undefined, {
+          maximumFractionDigits: ratio >= 1 ? 2 : 8,
+          maximumSignificantDigits: 3,
+        });
         const verb = particleB.name.endsWith("s") ? "are" : "is";
         root.querySelector("[data-comparison-result]").textContent =
           `${particleB.name} ${verb} about ${roundedRatio}× the representative diameter of ${particleA.name}.`;

@@ -1,0 +1,330 @@
+<section class="composition-mixer" data-composition-mixer aria-labelledby="composition-mixer-title">
+  <div class="mixer-heading">
+    <div>
+      <h3 id="composition-mixer-title">Explore soil composition</h3>
+      <p>Adjust the coarse fraction, then set how it is divided between sand and gravel and how the fine fraction is divided between silt and clay.</p>
+    </div>
+    <button type="button" data-mixer-reset>Reset</button>
+  </div>
+
+  <div class="mixer-layout">
+    <div class="sliders">
+      <label>
+        <span>Coarse fraction (sand + gravel) <output data-output-coarse>70</output>%</span>
+        <input type="range" min="0" max="100" step="1" value="70" data-input-coarse />
+        <small>Fine fraction (clay + silt): <strong data-output-fine>30</strong>%</small>
+      </label>
+      <label>
+        <span>Gravel within coarse <output data-output-gravel-coarse>40</output>%</span>
+        <input type="range" min="0" max="100" step="1" value="40" data-input-gravel-coarse />
+        <small>Sand within coarse: <strong data-output-sand-coarse>60</strong>%</small>
+      </label>
+      <label>
+        <span>Silt within fine <output data-output-silt-fine>60</output>%</span>
+        <input type="range" min="0" max="100" step="1" value="60" data-input-silt-fine />
+        <small>Clay within fine: <strong data-output-clay-fine>40</strong>%</small>
+      </label>
+    </div>
+
+    <div class="composition-visual">
+      <div class="total-label"><span>Whole soil</span><strong>100%</strong></div>
+      <div class="composition-bar" role="img" data-composition-bar aria-label="Soil composition">
+        <div class="coarse-half" data-coarse-half>
+          <div class="coarse-title">COARSE</div>
+          <div class="fraction gravel" data-segment-gravel><span>GRAVEL</span><strong data-value-gravel></strong></div>
+          <div class="fraction sand" data-segment-sand><span>SAND</span><strong data-value-sand></strong></div>
+        </div>
+        <div class="fine-half" data-fine-half>
+          <div class="fine-title">FINE</div>
+          <div class="fraction silt" data-segment-silt><span>SILT</span><strong data-value-silt></strong></div>
+          <div class="fraction clay" data-segment-clay><span>CLAY</span><strong data-value-clay></strong></div>
+        </div>
+      </div>
+
+      <div class="results-grid" aria-live="polite">
+        <div><span class="key gravel-key"></span>Gravel <strong data-result-gravel></strong></div>
+        <div><span class="key sand-key"></span>Sand <strong data-result-sand></strong></div>
+        <div><span class="key silt-key"></span>Silt <strong data-result-silt></strong></div>
+        <div><span class="key clay-key"></span>Clay <strong data-result-clay></strong></div>
+      </div>
+      <p class="equation" data-equation></p>
+      <div class="classification">
+        <span data-classification-group></span>
+        <strong data-classification-name></strong>
+        <p data-classification-details></p>
+      </div>
+
+    </div>
+  </div>
+
+  <details class="terminology">
+    <summary>Secondary and minor component terminology</summary>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2"></th>
+            <th rowspan="2">% Fines</th>
+            <th colspan="2">Coarse grained soils</th>
+            <th rowspan="2">% Sand / gravel</th>
+            <th>In fine grained soils</th>
+          </tr>
+          <tr>
+            <th>Terminology</th>
+            <th>% Coarse fraction</th>
+            <th>Terminology</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td rowspan="2" class="designation">Minor</td>
+            <td>≤5</td>
+            <td>trace clay / trace silt</td>
+            <td>≤15</td>
+            <td>≤15</td>
+            <td>trace sand / trace gravel</td>
+          </tr>
+          <tr>
+            <td>&gt;5, ≤12</td>
+            <td>with clay / with silt</td>
+            <td>&gt;15, ≤30</td>
+            <td>&gt;15, ≤30</td>
+            <td>with sand / with gravel</td>
+          </tr>
+          <tr>
+            <td class="designation">Secondary</td>
+            <td>&gt;12</td>
+            <td>clayey / silty</td>
+            <td>&gt;30</td>
+            <td>&gt;30</td>
+            <td>sandy / gravelly</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<script>
+  const mixer = document.querySelector("[data-composition-mixer]");
+
+  if (mixer) {
+    const coarseInput = mixer.querySelector("[data-input-coarse]");
+    const gravelInput = mixer.querySelector("[data-input-gravel-coarse]");
+    const siltInput = mixer.querySelector("[data-input-silt-fine]");
+    const defaults = [70, 40, 60];
+
+    const format = (value) => `${value.toFixed(1).replace(".0", "")}%`;
+
+    function roundedTenths(values) {
+      const scaled = values.map((value) => value * 10);
+      const rounded = scaled.map(Math.floor);
+      let remaining = 1000 - rounded.reduce((total, value) => total + value, 0);
+      const priority = scaled
+        .map((value, index) => ({ index, remainder: value - rounded[index] }))
+        .sort((a, b) => b.remainder - a.remainder);
+
+      for (let index = 0; index < remaining; index += 1) {
+        rounded[priority[index].index] += 1;
+      }
+      return rounded.map((value) => value / 10);
+    }
+
+    function coarseName(gravel, sand, silt, clay) {
+      const primary = gravel > sand ? "GRAVEL" : "SAND";
+      const accessory = primary === "GRAVEL"
+        ? { name: "sand", amount: sand, adjective: "Sandy" }
+        : { name: "gravel", amount: gravel, adjective: "Gravelly" };
+      const fine = silt > clay
+        ? { name: "silt", amount: silt, adjective: "Silty" }
+        : { name: "clay", amount: clay, adjective: "Clayey" };
+      const fineTotal = silt + clay;
+      const prefixes = [];
+      const suffixes = [];
+
+      if (fineTotal > 12) prefixes.push(fine.adjective);
+      else if (fineTotal > 5) suffixes.push(`with ${fine.name}`);
+      else if (fineTotal > 0) suffixes.push(`trace ${fine.name}`);
+
+      if (accessory.amount > 30) prefixes.push(accessory.adjective);
+      else if (accessory.amount > 15) suffixes.push(`with ${accessory.name}`);
+      else if (accessory.amount > 0) suffixes.push(`trace ${accessory.name}`);
+
+      return {
+        name: [prefixes.join(" ").trim(), primary, ...suffixes].filter(Boolean).join(" "),
+        details: [
+          `${primary} is the primary component.`,
+          fineTotal > 12
+            ? `${fine.adjective} is the secondary component (${format(fineTotal)} combined fines).`
+            : fineTotal > 0
+              ? `${fine.name} is a minor component (${format(fineTotal)} combined fines).`
+              : "",
+          accessory.amount > 30
+            ? `${accessory.adjective} is a secondary description (${format(accessory.amount)} ${accessory.name}).`
+            : accessory.amount > 0
+              ? `${accessory.name} is a minor component (${format(accessory.amount)}).`
+              : "",
+        ].filter(Boolean).join(" "),
+      };
+    }
+
+    function fineName(gravel, sand, silt, clay) {
+      const primary = silt > clay ? "SILT" : "CLAY";
+      const coarse = gravel > sand
+        ? { name: "gravel", amount: gravel, adjective: "Gravelly" }
+        : { name: "sand", amount: sand, adjective: "Sandy" };
+      const coarseTotal = gravel + sand;
+      const prefix = coarseTotal > 30 ? coarse.adjective : "";
+      const suffix = coarseTotal > 15
+        ? coarseTotal > 30 ? "" : `with ${coarse.name}`
+        : coarseTotal > 0 ? `trace ${coarse.name}` : "";
+
+      return {
+        name: [prefix, primary, suffix].filter(Boolean).join(" "),
+        details: [
+          `${primary} is the primary component.`,
+          coarseTotal > 30
+            ? `${coarse.adjective} is the secondary description (${format(coarseTotal)} combined coarse fraction).`
+            : coarseTotal > 0
+              ? `${coarse.name} is a minor component (${format(coarseTotal)} combined coarse fraction).`
+              : "",
+        ].filter(Boolean).join(" "),
+      };
+    }
+
+    function update() {
+      const coarse = Number(coarseInput.value);
+      const fine = 100 - coarse;
+      const gravelInCoarse = Number(gravelInput.value);
+      const sandInCoarse = 100 - gravelInCoarse;
+      const siltInFine = Number(siltInput.value);
+      const clayInFine = 100 - siltInFine;
+      const gravel = coarse * gravelInCoarse / 100;
+      const sand = coarse * sandInCoarse / 100;
+      const silt = fine * siltInFine / 100;
+      const clay = fine * clayInFine / 100;
+
+      mixer.querySelector("[data-output-coarse]").textContent = coarse;
+      mixer.querySelector("[data-output-fine]").textContent = fine;
+      mixer.querySelector("[data-output-gravel-coarse]").textContent = gravelInCoarse;
+      mixer.querySelector("[data-output-sand-coarse]").textContent = sandInCoarse;
+      mixer.querySelector("[data-output-silt-fine]").textContent = siltInFine;
+      mixer.querySelector("[data-output-clay-fine]").textContent = clayInFine;
+
+      const coarseHalf = mixer.querySelector("[data-coarse-half]");
+      const fineHalf = mixer.querySelector("[data-fine-half]");
+      coarseHalf.style.width = `${coarse}%`;
+      fineHalf.style.width = `${fine}%`;
+      mixer.querySelector("[data-segment-gravel]").style.height = `${gravelInCoarse}%`;
+      mixer.querySelector("[data-segment-sand]").style.height = `${sandInCoarse}%`;
+      mixer.querySelector("[data-segment-silt]").style.height = `${siltInFine}%`;
+      mixer.querySelector("[data-segment-clay]").style.height = `${clayInFine}%`;
+
+      const [displayGravel, displaySand, displaySilt, displayClay] =
+        roundedTenths([gravel, sand, silt, clay]);
+      const values = {
+        gravel: displayGravel,
+        sand: displaySand,
+        silt: displaySilt,
+        clay: displayClay,
+      };
+      Object.entries(values).forEach(([name, value]) => {
+        mixer.querySelector(`[data-value-${name}]`).textContent = format(value);
+        mixer.querySelector(`[data-result-${name}]`).textContent = format(value);
+      });
+
+      [coarseHalf, fineHalf].forEach((half) => half.classList.remove("collapsed"));
+      if (coarse === 0) coarseHalf.classList.add("collapsed");
+      if (fine === 0) fineHalf.classList.add("collapsed");
+
+      ["gravel", "sand"].forEach((name) => {
+        mixer.querySelector(`[data-segment-${name}]`).classList.toggle("compact", coarse === 0 || (name === "gravel" ? gravelInCoarse : sandInCoarse) < 12);
+      });
+      ["silt", "clay"].forEach((name) => {
+        mixer.querySelector(`[data-segment-${name}]`).classList.toggle("compact", fine === 0 || (name === "silt" ? siltInFine : clayInFine) < 12);
+      });
+
+      mixer.querySelector("[data-composition-bar]").setAttribute(
+        "aria-label",
+        `Soil composition: gravel ${format(displayGravel)}, sand ${format(displaySand)}, silt ${format(displaySilt)}, clay ${format(displayClay)}.`,
+      );
+      mixer.querySelector("[data-equation]").textContent =
+        `${format(displayGravel)} + ${format(displaySand)} + ${format(displaySilt)} + ${format(displayClay)} = 100%`;
+
+      const classification = coarse > 65
+        ? coarseName(displayGravel, displaySand, displaySilt, displayClay)
+        : fineName(displayGravel, displaySand, displaySilt, displayClay);
+      mixer.querySelector("[data-classification-group]").textContent =
+        coarse > 65 ? "Coarse grained soil" : "Fine grained soil";
+      mixer.querySelector("[data-classification-name]").textContent = classification.name;
+      mixer.querySelector("[data-classification-details]").textContent = classification.details;
+    }
+
+    [coarseInput, gravelInput, siltInput].forEach((input) => input.addEventListener("input", update));
+    mixer.querySelector("[data-mixer-reset]").addEventListener("click", () => {
+      [coarseInput, gravelInput, siltInput].forEach((input, index) => {
+        input.value = defaults[index];
+      });
+      update();
+    });
+    update();
+  }
+</script>
+
+<style>
+  .composition-mixer { margin: 28px 0 42px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--border); border-radius: 14px; background: var(--surface-bg); box-shadow: var(--shadow); }
+  .mixer-heading { display: flex; align-items: start; justify-content: space-between; gap: 18px; }
+  .mixer-heading h3 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.7rem); }
+  .mixer-heading p { margin: 7px 0 0; color: var(--muted); line-height: 1.5; }
+  .mixer-heading button { flex: none; padding: 8px 13px; border: 1px solid var(--border); border-radius: 7px; background: var(--page-bg); color: var(--text); font: inherit; cursor: pointer; }
+  .mixer-layout { display: grid; grid-template-columns: minmax(230px, .85fr) minmax(320px, 1.35fr); gap: clamp(20px, 4vw, 36px); margin-top: 24px; align-items: start; }
+  .sliders { display: flex; min-height: 326px; padding-top: 24px; flex-direction: column; justify-content: space-between; gap: 20px; }
+  .sliders label { display: grid; gap: 8px; color: var(--text); font-size: .9rem; font-weight: 650; }
+  .sliders label > span { display: flex; justify-content: space-between; gap: 12px; }
+  .sliders output { color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+  .sliders small { color: var(--muted); font-weight: 400; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .composition-visual { min-width: 0; }
+  .total-label { display: flex; justify-content: space-between; margin-bottom: 7px; color: var(--muted); font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .composition-bar { display: flex; height: 300px; overflow: hidden; border: 2px solid var(--text); border-radius: 10px; background: var(--page-bg); }
+  .coarse-half, .fine-half { position: relative; display: flex; flex-direction: column; overflow: hidden; transition: width .18s ease; }
+  .coarse-half { border-right: 2px solid var(--text); }
+  .coarse-half.collapsed, .fine-half.collapsed { border: 0; }
+  .coarse-title, .fine-title { position: absolute; z-index: 2; top: 7px; left: 50%; padding: 3px 7px; border-radius: 4px; background: color-mix(in srgb, var(--page-bg) 88%, transparent); color: var(--text); font-size: .7rem; font-weight: 850; letter-spacing: .08em; transform: translateX(-50%); }
+  .fraction { display: grid; min-height: 0; place-content: center; overflow: hidden; color: #fff; text-align: center; text-shadow: 0 1px 2px rgb(0 0 0 / 30%); transition: height .18s ease; }
+  .fraction span { font-size: clamp(.68rem, 2vw, .9rem); font-weight: 850; letter-spacing: .04em; }
+  .fraction strong { margin-top: 3px; font-size: clamp(.85rem, 2.4vw, 1.2rem); }
+  .fraction.compact span, .fraction.compact strong { visibility: hidden; }
+  .gravel { background: #5f8894; }
+  .sand { background: #d0ad52; }
+  .silt { background: #b49a72; }
+  .clay { background: #8f6b52; }
+  .results-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 13px; }
+  .results-grid div { display: grid; grid-template-columns: auto 1fr; gap: 2px 6px; align-items: center; color: var(--muted); font-size: .72rem; }
+  .results-grid strong { grid-column: 2; color: var(--text); font-size: .82rem; }
+  .key { width: 9px; height: 9px; border-radius: 2px; }
+  .gravel-key { background: #5f8894; }
+  .sand-key { background: #d0ad52; }
+  .silt-key { background: #b49a72; }
+  .clay-key { background: #8f6b52; }
+  .equation { margin: 15px 0 0; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; text-align: center; }
+  .classification { margin-top: 18px; padding: 16px; border: 1px solid var(--border); border-top: 4px solid var(--accent); border-radius: 8px; background: var(--page-bg); text-align: center; }
+  .classification span { display: block; color: var(--accent-strong); font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .classification strong { display: block; margin-top: 5px; color: var(--text); font-size: clamp(1.2rem, 3vw, 1.8rem); }
+  .classification p { margin: 8px auto 0; max-width: 60ch; color: var(--muted); font-size: .78rem; line-height: 1.55; }
+  .terminology { margin-top: 18px; }
+  .terminology summary { cursor: pointer; font-size: .88rem; font-weight: 750; }
+  .table-scroll { overflow-x: auto; }
+  .terminology table { width: 100%; min-width: 760px; margin-top: 12px; border-collapse: collapse; font-size: .75rem; line-height: 1.4; }
+  .terminology th, .terminology td { padding: 8px; border: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  .terminology thead th { background: var(--page-bg); text-align: center; }
+  .terminology .designation { color: var(--accent-strong); font-weight: 800; text-align: center; vertical-align: middle; }
+  button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 2px; }
+  @media (max-width: 720px) {
+    .mixer-heading { display: grid; }
+    .mixer-heading button { justify-self: start; }
+    .mixer-layout { grid-template-columns: 1fr; }
+    .sliders { min-height: 0; padding-top: 0; }
+    .composition-bar { height: 260px; }
+  }
+</style>

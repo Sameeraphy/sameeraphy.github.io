@@ -1,0 +1,122 @@
+[
+  {
+    "id": "clay",
+    "name": "Clay",
+    "fraction": "Fine-grained soil",
+    "component": "CLAY",
+    "subdivision": "",
+    "lower": 0.001,
+    "upper": 0.002,
+    "range": "<0.002 mm",
+    "colour": "#8f6b52",
+    "shape": "plate"
+  },
+  {
+    "id": "silt",
+    "name": "Silt",
+    "fraction": "Fine-grained soil",
+    "component": "SILT",
+    "subdivision": "",
+    "lower": 0.002,
+    "upper": 0.075,
+    "range": "0.002–0.075 mm",
+    "colour": "#b49a72",
+    "shape": "angular"
+  },
+  {
+    "id": "fine-sand",
+    "name": "Fine sand",
+    "fraction": "Coarse-grained soil",
+    "component": "SAND",
+    "subdivision": "Fine",
+    "lower": 0.075,
+    "upper": 0.21,
+    "range": "0.075–0.21 mm",
+    "colour": "#d0ad52",
+    "shape": "grain"
+  },
+  {
+    "id": "medium-sand",
+    "name": "Medium sand",
+    "fraction": "Coarse-grained soil",
+    "component": "SAND",
+    "subdivision": "Medium",
+    "lower": 0.21,
+    "upper": 0.6,
+    "range": "0.21–0.6 mm",
+    "colour": "#d0ad52",
+    "shape": "grain"
+  },
+  {
+    "id": "coarse-sand",
+    "name": "Coarse sand",
+    "fraction": "Coarse-grained soil",
+    "component": "SAND",
+    "subdivision": "Coarse",
+    "lower": 0.6,
+    "upper": 2.36,
+    "range": "0.6–2.36 mm",
+    "colour": "#d0ad52",
+    "shape": "grain"
+  },
+  {
+    "id": "fine-gravel",
+    "name": "Fine gravel",
+    "fraction": "Coarse-grained soil",
+    "component": "GRAVEL",
+    "subdivision": "Fine",
+    "lower": 2.36,
+    "upper": 6.7,
+    "range": "2.36–6.7 mm",
+    "colour": "#5f8894",
+    "shape": "rock"
+  },
+  {
+    "id": "medium-gravel",
+    "name": "Medium gravel",
+    "fraction": "Coarse-grained soil",
+    "component": "GRAVEL",
+    "subdivision": "Medium",
+    "lower": 6.7,
+    "upper": 19,
+    "range": "6.7–19 mm",
+    "colour": "#5f8894",
+    "shape": "rock"
+  },
+  {
+    "id": "coarse-gravel",
+    "name": "Coarse gravel",
+    "fraction": "Coarse-grained soil",
+    "component": "GRAVEL",
+    "subdivision": "Coarse",
+    "lower": 19,
+    "upper": 63,
+    "range": "19–63 mm",
+    "colour": "#5f8894",
+    "shape": "rock"
+  },
+  {
+    "id": "cobble",
+    "name": "Cobbles",
+    "fraction": "Oversize",
+    "component": "COBBLES",
+    "subdivision": "",
+    "lower": 63,
+    "upper": 200,
+    "range": "63–200 mm",
+    "colour": "#826f93",
+    "shape": "boulder"
+  },
+  {
+    "id": "boulder",
+    "name": "Boulders",
+    "fraction": "Oversize",
+    "component": "BOULDERS",
+    "subdivision": "",
+    "lower": 200,
+    "upper": 1000,
+    "range": ">200 mm",
+    "colour": "#4f5260",
+    "shape": "boulder"
+  }
+]

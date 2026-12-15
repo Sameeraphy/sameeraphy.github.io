@@ -1,0 +1,263 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { rocks, formatRange, type Rock } from "../../lib/rocks";
+
+interface Props {
+  rock: Rock;
+}
+
+export function getStaticPaths() {
+  return rocks.map((rock) => ({ params: { id: rock.id }, props: { rock } }));
+}
+
+const { rock } = Astro.props;
+const { physical, mechanical, geotechnical, composition, texture, formation } = rock;
+
+const properties = [
+  ["Density", physical.density],
+  ["Porosity", physical.porosity],
+  ["Water absorption", physical.water_absorption],
+  ["Mohs hardness", physical.mohs_hardness],
+  ["Unconfined compressive strength (UCS)", mechanical.ucs],
+  ["Tensile strength", mechanical.tensile_strength],
+  ["Young's modulus", mechanical.youngs_modulus],
+  ["Poisson's ratio", mechanical.poissons_ratio],
+  ["Intact friction angle", mechanical.friction_angle_intact],
+] as const;
+
+const formationRows = [
+  ["Process", formation.process],
+  ["Environment", formation.environment],
+  ["Protolith", formation.protolith],
+  ["Metamorphic grade", formation.metamorphic_grade],
+].filter(([, v]) => v);
+
+const textureRows = [
+  ["Description", texture.description],
+  ["Grain size", texture.grain_size],
+  ["Fabric", texture.fabric],
+  ["Colour", texture.colour],
+].filter(([, v]) => v);
+
+const sourceUrl = `https://github.com/Sameeraphy/rock-database/blob/main/data/rocks/${rock.class}/${rock.id}.json`;
+---
+
+<SiteLayout
+  title={`${rock.name} | Rock Database | Sameera Jayathunge`}
+  description={`${rock.name}: ${rock.subclass ?? rock.class} rock. ${formation.process}. UCS ${formatRange(mechanical.ucs)}, density ${formatRange(physical.density)}.`}
+  showSidebar
+>
+  <article>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/rock-database/">← Rock Database</a></nav>
+    <header class="head">
+      <p class="eyebrow">{rock.class} · {rock.subclass}</p>
+      <h1>{rock.name}</h1>
+      {rock.aliases && rock.aliases.length > 0 && <p class="aliases">Also known as {rock.aliases.join(", ")}</p>}
+    </header>
+
+    <section>
+      <h2>Formation</h2>
+      <dl>
+        {formationRows.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+      </dl>
+    </section>
+
+    <section>
+      <h2>Mineralogy</h2>
+      <table>
+        <thead><tr><th>Major mineral</th><th>Content (%)</th></tr></thead>
+        <tbody>
+          {composition.major_minerals.map((m) => (
+            <tr>
+              <td>{m.mineral}</td>
+              <td>
+                {m.percent_min !== undefined && m.percent_max !== undefined
+                  ? `${m.percent_min}–${m.percent_max}`
+                  : "–"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {composition.accessory_minerals && composition.accessory_minerals.length > 0 && (
+        <p><strong>Accessory:</strong> {composition.accessory_minerals.join(", ")}</p>
+      )}
+      {composition.chemistry_note && <p>{composition.chemistry_note}</p>}
+    </section>
+
+    <section>
+      <h2>Texture</h2>
+      <dl>
+        {textureRows.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+      </dl>
+    </section>
+
+    <section>
+      <h2>Physical and mechanical properties</h2>
+      <table>
+        <thead><tr><th>Property</th><th>Typical range</th><th>Note</th></tr></thead>
+        <tbody>
+          {properties.filter(([, r]) => r).map(([label, r]) => (
+            <tr><td>{label}</td><td>{formatRange(r)}</td><td>{r?.note ?? ""}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Geotechnical behaviour</h2>
+      <dl>
+        <dt>ISRM strength class</dt><dd>{geotechnical.isrm_strength_class}</dd>
+        {geotechnical.weathering_behaviour && (<><dt>Weathering</dt><dd>{geotechnical.weathering_behaviour}</dd></>)}
+        {geotechnical.discontinuities && (<><dt>Discontinuities</dt><dd>{geotechnical.discontinuities}</dd></>)}
+      </dl>
+      <div class="cols">
+        <div>
+          <h3>Engineering uses</h3>
+          <ul>{geotechnical.engineering_uses.map((u) => <li>{u}</li>)}</ul>
+        </div>
+        <div>
+          <h3>Hazards</h3>
+          <ul>{geotechnical.hazards.map((h) => <li>{h}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    {rock.occurrences && rock.occurrences.length > 0 && (
+      <section>
+        <h2>Occurrences</h2>
+        <ul>{rock.occurrences.map((o) => <li>{o}</li>)}</ul>
+      </section>
+    )}
+
+    <section>
+      <h2>References</h2>
+      <ul>{rock.references.map((r) => <li>{r}</li>)}</ul>
+      <p class="disclaimer">
+        Typical ranges for intact rock; not a substitute for site-specific investigation and
+        testing. <a href={sourceUrl}>View source data</a>.
+      </p>
+    </section>
+  </article>
+</SiteLayout>
+
+<style>
+  article {
+    padding: 28px 32px 48px;
+    max-width: 960px;
+  }
+
+  a {
+    color: var(--accent-strong);
+  }
+
+  .crumbs {
+    margin-bottom: 18px;
+    font-size: 14px;
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--accent-strong);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 10px 0;
+    color: var(--text);
+    font-size: clamp(36px, 5vw, 56px);
+  }
+
+  .aliases,
+  .disclaimer {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  section {
+    margin-top: 32px;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 22px;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    color: var(--text);
+    font-size: 16px;
+  }
+
+  p,
+  li,
+  dd {
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 20px;
+    margin: 0;
+  }
+
+  dt {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th,
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    text-align: left;
+  }
+
+  th {
+    color: var(--text);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  td:first-child {
+    color: var(--text);
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-top: 18px;
+  }
+
+  @media (max-width: 700px) {
+    article {
+      padding: 24px 0 40px;
+    }
+
+    dl,
+    .cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

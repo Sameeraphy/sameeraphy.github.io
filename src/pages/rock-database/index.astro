@@ -1,0 +1,343 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { rocks, rockClasses, formatRange } from "../../lib/rocks";
+
+const rows = rocks.map((rock) => ({
+  rock,
+  search: [
+    rock.name,
+    ...(rock.aliases ?? []),
+    rock.subclass ?? "",
+    ...rock.composition.major_minerals.map((m) => m.mineral),
+    ...(rock.composition.accessory_minerals ?? []),
+    ...(rock.occurrences ?? []),
+    ...rock.geotechnical.engineering_uses,
+  ].join(" ").toLowerCase(),
+}));
+
+const counts = Object.fromEntries(
+  rockClasses.map((c) => [c, rocks.filter((r) => r.class === c).length]),
+);
+---
+
+<SiteLayout
+  title="Rock Database | Sameera Jayathunge"
+  description="Searchable database of igneous, sedimentary and metamorphic rocks with mineralogy, physical, mechanical and geotechnical properties."
+  showSidebar
+>
+  <section class="page-heading">
+    <p class="eyebrow">ROCK DATABASE</p>
+    <h1>Rock Database</h1>
+    <p>
+      {rocks.length} rock types ({counts.igneous} igneous, {counts.sedimentary} sedimentary,{" "}
+      {counts.metamorphic} metamorphic) with mineralogy, texture, physical and mechanical
+      properties, and geotechnical behaviour. Values are typical ranges for intact rock.{" "}
+      <a href="https://github.com/Sameeraphy/rock-database">Open data on GitHub</a>.
+    </p>
+  </section>
+
+  <section class="viewer" aria-label="Rock viewer">
+    <form class="controls" onsubmit="return false">
+      <label>
+        Search
+        <input type="search" id="q" placeholder="Name, mineral, use, location…" autocomplete="off" />
+      </label>
+      <label>
+        Class
+        <select id="cls">
+          <option value="">All</option>
+          {rockClasses.map((c) => <option value={c}>{c[0].toUpperCase() + c.slice(1)}</option>)}
+        </select>
+      </label>
+      <label>
+        Min. UCS (MPa)
+        <input type="number" id="ucs" min="0" step="10" placeholder="e.g. 100" />
+      </label>
+      <p class="count" id="count" aria-live="polite"></p>
+    </form>
+
+    <div class="table-wrap">
+      <table id="rocks">
+        <thead>
+          <tr>
+            <th><button type="button" data-sort="name">Rock</button></th>
+            <th><button type="button" data-sort="class">Class</button></th>
+            <th class="plain">Main minerals</th>
+            <th><button type="button" data-sort="density">Density</button></th>
+            <th><button type="button" data-sort="porosity">Porosity</button></th>
+            <th><button type="button" data-sort="ucs">UCS</button></th>
+            <th><button type="button" data-sort="isrm">ISRM class</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ rock, search }) => (
+            <tr
+              data-search={search}
+              data-class={rock.class}
+              data-name={rock.name.toLowerCase()}
+              data-density={rock.physical.density.max}
+              data-porosity={rock.physical.porosity.max}
+              data-ucs={rock.mechanical.ucs.max}
+              data-isrm={rock.geotechnical.isrm_strength_class}
+            >
+              <td><a href={`/rock-database/${rock.id}/`}>{rock.name}</a></td>
+              <td><span class={`tag tag-${rock.class}`}>{rock.class}</span></td>
+              <td>{rock.composition.major_minerals.slice(0, 3).map((m) => m.mineral).join(", ")}</td>
+              <td>{formatRange(rock.physical.density)}</td>
+              <td>{formatRange(rock.physical.porosity)}</td>
+              <td>{formatRange(rock.mechanical.ucs)}</td>
+              <td>{rock.geotechnical.isrm_strength_class}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty" hidden>No rocks match these filters.</p>
+    <p class="disclaimer">
+      Typical literature ranges only. Not a substitute for site-specific investigation and
+      laboratory testing; verify with a qualified engineer before design use.
+    </p>
+  </section>
+
+  <script>
+    const body = document.querySelector<HTMLTableSectionElement>("#rocks tbody")!;
+    const rows = Array.from(body.querySelectorAll<HTMLTableRowElement>("tr"));
+    const q = document.querySelector<HTMLInputElement>("#q")!;
+    const cls = document.querySelector<HTMLSelectElement>("#cls")!;
+    const ucs = document.querySelector<HTMLInputElement>("#ucs")!;
+    const count = document.querySelector<HTMLElement>("#count")!;
+    const empty = document.querySelector<HTMLElement>("#empty")!;
+
+    let sortKey = "name";
+    let sortDir = 1;
+
+    function apply() {
+      const text = q.value.trim().toLowerCase();
+      const minUcs = ucs.value === "" ? 0 : Number(ucs.value);
+      let shown = 0;
+
+      for (const row of rows) {
+        const visible =
+          (!text || row.dataset.search!.includes(text)) &&
+          (!cls.value || row.dataset.class === cls.value) &&
+          Number(row.dataset.ucs) >= minUcs;
+        row.hidden = !visible;
+        if (visible) shown++;
+      }
+
+      count.textContent = `${shown} of ${rows.length} rocks`;
+      empty.hidden = shown > 0;
+    }
+
+    function sortRows() {
+      const numeric = ["density", "porosity", "ucs"].includes(sortKey);
+      const sorted = [...rows].sort((a, b) => {
+        const x = sortKey === "name" ? a.dataset.name! : a.dataset[sortKey]!;
+        const y = sortKey === "name" ? b.dataset.name! : b.dataset[sortKey]!;
+        const cmp = numeric ? Number(x) - Number(y) : x.localeCompare(y, undefined, { numeric: true });
+        return cmp * sortDir || a.dataset.name!.localeCompare(b.dataset.name!);
+      });
+      body.append(...sorted);
+
+      document.querySelectorAll<HTMLElement>("th").forEach((th) => th.removeAttribute("aria-sort"));
+      const active = document.querySelector<HTMLElement>(`[data-sort="${sortKey}"]`)?.closest("th");
+      active?.setAttribute("aria-sort", sortDir === 1 ? "ascending" : "descending");
+    }
+
+    document.querySelectorAll<HTMLButtonElement>("[data-sort]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.sort!;
+        sortDir = key === sortKey ? -sortDir : 1;
+        sortKey = key;
+        sortRows();
+      });
+    });
+
+    [q, cls, ucs].forEach((el) => el.addEventListener("input", apply));
+    apply();
+    sortRows();
+  </script>
+</SiteLayout>
+
+<style>
+  .page-heading {
+    padding: 30px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-bg);
+  }
+
+  .eyebrow {
+    color: var(--accent-strong);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+
+  h1 {
+    margin: 18px 0;
+    color: var(--text);
+    font-size: clamp(38px, 5vw, 60px);
+  }
+
+  .page-heading > p:last-child {
+    max-width: 720px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  a {
+    color: var(--accent-strong);
+  }
+
+  .viewer {
+    padding: 28px 32px 40px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .controls label {
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .controls input,
+  .controls select {
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+  }
+
+  #q {
+    min-width: 260px;
+  }
+
+  .count {
+    margin: 0 0 8px auto;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-bg);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th,
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover {
+    background: var(--accent-soft);
+  }
+
+  tr[hidden] {
+    display: none;
+  }
+
+  th {
+    white-space: nowrap;
+  }
+
+  th.plain {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  td:nth-child(n + 4) {
+    white-space: nowrap;
+  }
+
+  th button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  th[aria-sort] button {
+    color: var(--accent-strong);
+  }
+
+  th[aria-sort="ascending"] button::after {
+    content: " ↑";
+  }
+
+  th[aria-sort="descending"] button::after {
+    content: " ↓";
+  }
+
+  td a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  td a:hover {
+    text-decoration: underline;
+  }
+
+  .tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: 12px;
+    text-transform: capitalize;
+  }
+
+  .empty,
+  .disclaimer {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 700px) {
+    .page-heading {
+      padding: 25px 20px;
+    }
+
+    .viewer {
+      padding: 24px 0;
+    }
+
+    #q {
+      min-width: 0;
+      width: 100%;
+    }
+  }
+</style>

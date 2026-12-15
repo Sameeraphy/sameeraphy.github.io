@@ -154,6 +154,7 @@ const counts = Object.fromEntries(
     });
 
     [q, cls, ucs].forEach((el) => el.addEventListener("input", apply));
+    q.value = new URLSearchParams(location.search).get("q") ?? "";
     apply();
     sortRows();
   </script>

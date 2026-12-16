@@ -24,6 +24,8 @@ const { Content } = await render(post);
   title={`${post.data.title} | ${site.title}`}
   description={post.data.summary}
   showSidebar
+  type="article"
+  publishedAt={post.data.publishedAt}
 >
   <article class="detail">
     <a class="back" href={`/${getSectionPath(post.data.type)}/`}>

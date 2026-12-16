@@ -5,14 +5,40 @@ interface Props {
   title?: string;
   description?: string;
   showSidebar?: boolean;
+  image?: string;
+  type?: "website" | "article";
+  publishedAt?: Date;
 }
 
 const {
   title = site.title,
   description = site.description,
   showSidebar = false,
+  image = "/images/earth-blue-marble.jpg",
+  type = "website",
+  publishedAt,
 } = Astro.props;
 const currentPath = Astro.url.pathname;
+const canonicalUrl = new URL(currentPath, Astro.site);
+const imageUrl = new URL(image, Astro.site);
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": type === "article" ? "Article" : "WebSite",
+  name: title,
+  headline: type === "article" ? title : undefined,
+  description,
+  url: canonicalUrl.href,
+  image: imageUrl.href,
+  ...(publishedAt ? { datePublished: publishedAt.toISOString() } : {}),
+  ...(type === "article"
+    ? {
+        author: {
+          "@type": "Person",
+          name: site.title,
+        },
+      }
+    : {}),
+};
 const navigation = site.navigation.map((item) => ({
   ...item,
   isCurrent:
@@ -27,7 +53,21 @@ const navigation = site.navigation.map((item) => ({
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href={canonicalUrl.href} />
     <title>{title}</title>
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl.href} />
+    <meta property="og:image" content={imageUrl.href} />
+    <meta property="og:locale" content="en_AU" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl.href} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=3" />

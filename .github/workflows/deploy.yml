@@ -36,12 +36,6 @@ jobs:
           git clone --depth 1 --branch main https://github.com/Sameeraphy/rock-database.git rock-database
           node scripts/sync-rocks.mjs rock-database
 
-      - name: Add geology map
-        run: |
-          git clone --depth 1 --branch main https://github.com/Sameeraphy/geology-map.git geology-map
-          mkdir -p public/geology-map
-          cp -R geology-map/index.html geology-map/app.js geology-map/config.js geology-map/style.css geology-map/vendor public/geology-map/
-
       - name: Add visitor analytics to engineering tools
         run: |
           python - <<'PY'
